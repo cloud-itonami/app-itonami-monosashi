@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-monosashi
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.monosashiskillyardstick.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-monosashi")
+  (:iri-base "https://itonami.cloud/ns/monosashi-skill-yardstick#")
+
+  (class :monosashi-skill-yardstick/ForecastActor
+    (:extends [:kotoba/Resource])
+    (:implements [:monosashi-skill-yardstick/DomainGovernedArtifact])
+    (:primary-key :monosashi-skill-yardstick/actorId)
+    (:required [:monosashi-skill-yardstick/actorId :monosashi-skill-yardstick/actorName :monosashi-skill-yardstick/domainScope :monosashi-skill-yardstick/activationTimestamp :monosashi-skill-yardstick/isActive])
+    (:invariant "A SkillBand must always be expressed as a distribution (p10/p50/p90) and must never be reduced to a single scalar reward value. The yardstic")
+    (:meaning "Invariant enforcer"))
+
+  (class :monosashi-skill-yardstick/SkillBand
+    (:extends [:kotoba/Resource])
+    (:implements [:monosashi-skill-yardstick/DomainGovernedArtifact])
+    (:primary-key :monosashi-skill-yardstick/bandId)
+    (:required [:monosashi-skill-yardstick/bandId :monosashi-skill-yardstick/p10Score :monosashi-skill-yardstick/p50Score :monosashi-skill-yardstick/p90Score :monosashi-skill-yardstick/calibrationDeviation :monosashi-skill-yardstick/sampleCount :monosashi-skill-yardstick/computationTimestamp :monosashi-skill-yardstick/actorId])
+    (:invariant "Skill measurements are never pooled across different baselines. Each (actor, baseline) pair must have its own independent skill band.")
+    (:meaning "Scope constraint"))
+
+  (class :monosashi-skill-yardstick/ScoreResidual
+    (:extends [:kotoba/Resource])
+    (:implements [:monosashi-skill-yardstick/DomainGovernedArtifact])
+    (:primary-key :monosashi-skill-yardstick/residualId)
+    (:required [:monosashi-skill-yardstick/residualId :monosashi-skill-yardstick/crpsValue :monosashi-skill-yardstick/pinballValue :monosashi-skill-yardstick/logScoreValue :monosashi-skill-yardstick/pitValue :monosashi-skill-yardstick/skillVsBaseline :monosashi-skill-yardstick/evaluationTimestamp :monosashi-skill-yardstick/bandId])
+    (:invariant "When sampleCount < 5, the skill band must be annotated as extrapolated (帯域は外挿) and must not be presented as a definitive conclusion.")
+    (:meaning "Output qualifier"))
+
+  (class :monosashi-skill-yardstick/BaselineForecast
+    (:extends [:kotoba/Resource])
+    (:implements [:monosashi-skill-yardstick/DomainGovernedArtifact])
+    (:primary-key :monosashi-skill-yardstick/baselineId)
+    (:required [:monosashi-skill-yardstick/baselineId :monosashi-skill-yardstick/baselineName :monosashi-skill-yardstick/baselineType :monosashi-skill-yardstick/creationTimestamp :monosashi-skill-yardstick/bandId :monosashi-skill-yardstick/actorId])
+    (:invariant "Band coherence checks are diagnostic only — they inform interpretation but must never block or override the skill band computation itself.")
+    (:meaning "Diagnostic gate"))
+
+  (class :monosashi-skill-yardstick/BandCoherenceCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:monosashi-skill-yardstick/DomainGovernedArtifact])
+    (:primary-key :monosashi-skill-yardstick/checkId)
+    (:required [:monosashi-skill-yardstick/checkId :monosashi-skill-yardstick/ensembleP10 :monosashi-skill-yardstick/ensembleP50 :monosashi-skill-yardstick/ensembleP90 :monosashi-skill-yardstick/coherenceRatio :monosashi-skill-yardstick/isCoherent :monosashi-skill-yardstick/checkTimestamp :monosashi-skill-yardstick/bandId])
+    (:invariant "All monosashi outputs are distributions of possibility, not assertions or investment advice. No output may be framed as a definitive predict")
+    (:meaning "Communication constraint"))
+
+  (relation :monosashi-skill-yardstick/producesSkillBand
+    (:from :monosashi-skill-yardstick/ForecastActor)
+    (:to :monosashi-skill-yardstick/SkillBand)
+    (:foreign-key :monosashi-skill-yardstick/actorId))
+
+  (relation :monosashi-skill-yardstick/evaluatedAgainstBaseline
+    (:from :monosashi-skill-yardstick/SkillBand)
+    (:to :monosashi-skill-yardstick/BaselineForecast)
+    (:foreign-key :monosashi-skill-yardstick/bandId))
+
+  (relation :monosashi-skill-yardstick/containsResiduals
+    (:from :monosashi-skill-yardstick/SkillBand)
+    (:to :monosashi-skill-yardstick/ScoreResidual)
+    (:foreign-key :monosashi-skill-yardstick/bandId))
+
+  (relation :monosashi-skill-yardstick/crossCheckedByCoherence
+    (:from :monosashi-skill-yardstick/SkillBand)
+    (:to :monosashi-skill-yardstick/BandCoherenceCheck)
+    (:foreign-key :monosashi-skill-yardstick/bandId))
+
+  (relation :monosashi-skill-yardstick/forecastsAgainstBaseline
+    (:from :monosashi-skill-yardstick/ForecastActor)
+    (:to :monosashi-skill-yardstick/BaselineForecast)
+    (:foreign-key :monosashi-skill-yardstick/actorId))
+
+  (action :monosashi-skill-yardstick/compute-skill-band
+    (:target :monosashi-skill-yardstick/SkillBand)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Computes a distribution-only skill band (p10/p50/p90) for a given (actor, baseline) pair from score residuals. Enforces that skill is never pooled across baselines."))
+
+  (action :monosashi-skill-yardstick/validate-band-coherence
+    (:target :monosashi-skill-yardstick/BandCoherenceCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs a tsuchifumi cross-check to validate whether the computed skill band is coherent with the system-dynamics ensemble band-width."))
+
+  (action :monosashi-skill-yardstick/register-forecast-actor
+    (:target :monosashi-skill-yardstick/ForecastActor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new predictive actor into the monosashi yardstick for ongoing skill evaluation."))
+
+  (action :monosashi-skill-yardstick/ingest-score-residual
+    (:target :monosashi-skill-yardstick/ScoreResidual)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Ingests a new proper-scoring residual (CRPS, pinball, logscore, PIT, skill-vs-baseline) from mitooshi into the evaluation pipeline."))
+
+  (action :monosashi-skill-yardstick/establish-baseline
+    (:target :monosashi-skill-yardstick/BaselineForecast)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Establishes a new reference baseline (climatology, persistence, naive) against which actor forecasts will be scored."))
+
+)
