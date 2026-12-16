@@ -1,6 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ForecastActor } from './ForecastActor.js';
+import type { BaselineForecast } from './BaselineForecast.js';
 import type { SkillBand } from './SkillBand.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,32 +19,43 @@ import type {
 
 export namespace ScoreResidual {
   export type PropertyKeys =
-    | 'bandId'
+    | 'actorId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'crpsValue'
     | 'egressPermitted'
-    | 'evaluationTimestamp'
     | 'executionMode'
     | 'governanceStatus'
-    | 'logScoreValue'
+    | 'ingestionTimestamp'
+    | 'logscoreValue'
+    | 'ontologyVerificationState'
     | 'pinballValue'
     | 'pitValue'
+    | 'repositoryAnchorId'
     | 'residualId'
     | 'skillVsBaseline'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly containingBand: $SingleLinkAccessor<SkillBand>;
+    readonly aggregatedBands: SkillBand.ObjectSet;
+    readonly basisBaselines: BaselineForecast.ObjectSet;
+    readonly producingActor: $SingleLinkAccessor<ForecastActor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BandId'
+     *   display name: 'ActorId'
      */
-    readonly bandId: $PropType['string'] | undefined;
+    readonly actorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,12 +77,6 @@ export namespace ScoreResidual {
     /**
      *   property status: active
      *
-     *   display name: 'EvaluationTimestamp'
-     */
-    readonly evaluationTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -82,9 +89,21 @@ export namespace ScoreResidual {
     /**
      *   property status: active
      *
-     *   display name: 'LogScoreValue'
+     *   display name: 'IngestionTimestamp'
      */
-    readonly logScoreValue: $PropType['double'] | undefined;
+    readonly ingestionTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LogscoreValue'
+     */
+    readonly logscoreValue: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -97,6 +116,12 @@ export namespace ScoreResidual {
      *   display name: 'PitValue'
      */
     readonly pitValue: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -151,8 +176,8 @@ export interface ScoreResidual extends $ObjectTypeDefinition {
     strictProps: ScoreResidual.StrictProps;
     requiredProps: 'residualId';
     apiName: 'ScoreResidual';
-    description: 'An individual proper-scoring residual from mitooshi (見通し), representing one forecast evaluation event against a baseline.';
-    displayName: 'スコア残差 (Score Residual)';
+    description: 'An empirical, outcome-verified skill measurement for a specific (actor, baseline) pair, capturing CRPS, pinball, logscore, skill-vs-baseline, and PIT metrics.';
+    displayName: 'Score Residual';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -160,13 +185,15 @@ export interface ScoreResidual extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containingBand: $ObjectMetadata.Link<SkillBand, false>;
+      aggregatedBands: $ObjectMetadata.Link<SkillBand, true>;
+      basisBaselines: $ObjectMetadata.Link<BaselineForecast, true>;
+      producingActor: $ObjectMetadata.Link<ForecastActor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'residualId';
@@ -175,9 +202,15 @@ export interface ScoreResidual extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BandId'
+       *   display name: 'ActorId'
        */
-      bandId: $PropertyDef<'string', 'nullable', 'single'>;
+      actorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,12 +232,6 @@ export interface ScoreResidual extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvaluationTimestamp'
-       */
-      evaluationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -217,9 +244,21 @@ export interface ScoreResidual extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LogScoreValue'
+       *   display name: 'IngestionTimestamp'
        */
-      logScoreValue: $PropertyDef<'double', 'nullable', 'single'>;
+      ingestionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LogscoreValue'
+       */
+      logscoreValue: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -232,6 +271,12 @@ export interface ScoreResidual extends $ObjectTypeDefinition {
        *   display name: 'PitValue'
        */
       pitValue: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

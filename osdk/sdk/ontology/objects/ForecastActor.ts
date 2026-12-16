@@ -1,8 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ScoreResidual } from './ScoreResidual.js';
 import type { SkillBand } from './SkillBand.js';
-import type { BaselineForecast } from './BaselineForecast.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +20,35 @@ import type {
 
 export namespace ForecastActor {
   export type PropertyKeys =
-    | 'activationTimestamp'
+    | 'activeFlag'
     | 'actorId'
-    | 'actorName'
+    | 'actorLabel'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'domainScope'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
+    | 'sourceEngine'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly forecastsAgainst: BaselineForecast.ObjectSet;
-    readonly producedBands: SkillBand.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly producedResiduals: ScoreResidual.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly subjectedBands: SkillBand.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActivationTimestamp'
+     *   display name: 'ActiveFlag'
      */
-    readonly activationTimestamp: $PropType['timestamp'] | undefined;
+    readonly activeFlag: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -51,21 +58,21 @@ export namespace ForecastActor {
     /**
      *   property status: active
      *
-     *   display name: 'ActorName'
+     *   display name: 'ActorLabel'
      */
-    readonly actorName: $PropType['string'] | undefined;
+    readonly actorLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DomainScope'
-     */
-    readonly domainScope: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +94,27 @@ export namespace ForecastActor {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationTimestamp'
+     */
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceEngine'
+     */
+    readonly sourceEngine: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,8 +157,8 @@ export interface ForecastActor extends $ObjectTypeDefinition {
     strictProps: ForecastActor.StrictProps;
     requiredProps: 'actorId';
     apiName: 'ForecastActor';
-    description: 'A predictive actor whose forecasts are evaluated by monosashi. Each actor is bound to a specific domain and produces distributional forecasts.';
-    displayName: '予測主体 (Forecast Actor)';
+    description: 'A registered predictive actor whose forecasts are scored by monosashi; actors are evaluated per-baseline and never pooled across baselines.';
+    displayName: 'Forecast Actor';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,14 +166,16 @@ export interface ForecastActor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      forecastsAgainst: $ObjectMetadata.Link<BaselineForecast, true>;
-      producedBands: $ObjectMetadata.Link<SkillBand, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      producedResiduals: $ObjectMetadata.Link<ScoreResidual, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      subjectedBands: $ObjectMetadata.Link<SkillBand, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'actorId';
@@ -157,9 +184,9 @@ export interface ForecastActor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActivationTimestamp'
+       *   display name: 'ActiveFlag'
        */
-      activationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      activeFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -169,21 +196,21 @@ export interface ForecastActor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActorName'
+       *   display name: 'ActorLabel'
        */
-      actorName: $PropertyDef<'string', 'nullable', 'single'>;
+      actorLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DomainScope'
-       */
-      domainScope: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +232,27 @@ export interface ForecastActor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationTimestamp'
+       */
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceEngine'
+       */
+      sourceEngine: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

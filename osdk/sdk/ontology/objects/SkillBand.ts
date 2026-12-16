@@ -1,10 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ForecastActor } from './ForecastActor.js';
-import type { BaselineForecast } from './BaselineForecast.js';
 import type { ScoreResidual } from './ScoreResidual.js';
 import type { BandCoherenceCheck } from './BandCoherenceCheck.js';
+import type { ForecastActor } from './ForecastActor.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -22,24 +21,27 @@ export namespace SkillBand {
   export type PropertyKeys =
     | 'actorId'
     | 'bandId'
-    | 'calibrationDeviation'
+    | 'canonicalTargetId'
     | 'computationTimestamp'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'p10Score'
-    | 'p50Score'
-    | 'p90Score'
+    | 'ontologyVerificationState'
+    | 'p10Quantile'
+    | 'p50Quantile'
+    | 'p90Quantile'
+    | 'repositoryAnchorId'
+    | 'residualId'
+    | 'rewardForbiddenFlag'
     | 'sampleCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coherenceChecks: BandCoherenceCheck.ObjectSet;
-    readonly containedResiduals: ScoreResidual.ObjectSet;
-    readonly evaluatedBands: BaselineForecast.ObjectSet;
-    readonly producingActor: $SingleLinkAccessor<ForecastActor>;
+    readonly aggregatingResidual: $SingleLinkAccessor<ScoreResidual>;
+    readonly subjectedChecks: BandCoherenceCheck.ObjectSet;
+    readonly subjectingActor: $SingleLinkAccessor<ForecastActor>;
   }
 
   export interface Props {
@@ -58,9 +60,9 @@ export namespace SkillBand {
     /**
      *   property status: active
      *
-     *   display name: 'CalibrationDeviation'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly calibrationDeviation: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,21 +96,45 @@ export namespace SkillBand {
     /**
      *   property status: active
      *
-     *   display name: 'P10Score'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly p10Score: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'P50Score'
+     *   display name: 'P10Quantile'
      */
-    readonly p50Score: $PropType['double'] | undefined;
+    readonly p10Quantile: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'P90Score'
+     *   display name: 'P50Quantile'
      */
-    readonly p90Score: $PropType['double'] | undefined;
+    readonly p50Quantile: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'P90Quantile'
+     */
+    readonly p90Quantile: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResidualId'
+     */
+    readonly residualId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RewardForbiddenFlag'
+     */
+    readonly rewardForbiddenFlag: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -157,8 +183,8 @@ export interface SkillBand extends $ObjectTypeDefinition {
     strictProps: SkillBand.StrictProps;
     requiredProps: 'bandId';
     apiName: 'SkillBand';
-    description: 'A distribution-only skill measurement for a specific (actor, baseline) pair. Skill is never pooled across baselines; output is always a distribution band (p10/p50/p90).';
-    displayName: 'スキル帯域 (Skill Band)';
+    description: 'A distribution-only skill band computed per (actor, baseline) pair, containing p10/p50/p90 quantiles; structurally forbidden from becoming a reward target.';
+    displayName: 'Skill Band';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -166,16 +192,15 @@ export interface SkillBand extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coherenceChecks: $ObjectMetadata.Link<BandCoherenceCheck, true>;
-      containedResiduals: $ObjectMetadata.Link<ScoreResidual, true>;
-      evaluatedBands: $ObjectMetadata.Link<BaselineForecast, true>;
-      producingActor: $ObjectMetadata.Link<ForecastActor, false>;
+      aggregatingResidual: $ObjectMetadata.Link<ScoreResidual, false>;
+      subjectedChecks: $ObjectMetadata.Link<BandCoherenceCheck, true>;
+      subjectingActor: $ObjectMetadata.Link<ForecastActor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'bandId';
@@ -196,9 +221,9 @@ export interface SkillBand extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CalibrationDeviation'
+       *   display name: 'CanonicalTargetId'
        */
-      calibrationDeviation: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -232,21 +257,45 @@ export interface SkillBand extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'P10Score'
+       *   display name: 'OntologyVerificationState'
        */
-      p10Score: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'P50Score'
+       *   display name: 'P10Quantile'
        */
-      p50Score: $PropertyDef<'double', 'nullable', 'single'>;
+      p10Quantile: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'P90Score'
+       *   display name: 'P50Quantile'
        */
-      p90Score: $PropertyDef<'double', 'nullable', 'single'>;
+      p50Quantile: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'P90Quantile'
+       */
+      p90Quantile: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResidualId'
+       */
+      residualId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RewardForbiddenFlag'
+       */
+      rewardForbiddenFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

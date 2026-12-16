@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SkillBand } from './SkillBand.js';
-import type { ForecastActor } from './ForecastActor.js';
+import type { ScoreResidual } from './ScoreResidual.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +17,27 @@ import type {
 
 export namespace BaselineForecast {
   export type PropertyKeys =
-    | 'actorId'
-    | 'bandId'
     | 'baselineId'
-    | 'baselineName'
+    | 'baselineLabel'
     | 'baselineType'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'creationTimestamp'
     | 'egressPermitted'
+    | 'establishedFlag'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'residualId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly evaluatingBaseline: $SingleLinkAccessor<SkillBand>;
-    readonly forecastedBaselines: $SingleLinkAccessor<ForecastActor>;
+    readonly basisResidual: $SingleLinkAccessor<ScoreResidual>;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'ActorId'
-     */
-    readonly actorId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'BandId'
-     */
-    readonly bandId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,15 +47,21 @@ export namespace BaselineForecast {
     /**
      *   property status: active
      *
-     *   display name: 'BaselineName'
+     *   display name: 'BaselineLabel'
      */
-    readonly baselineName: $PropType['string'] | undefined;
+    readonly baselineLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'BaselineType'
      */
     readonly baselineType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,6 +83,12 @@ export namespace BaselineForecast {
     /**
      *   property status: active
      *
+     *   display name: 'EstablishedFlag'
+     */
+    readonly establishedFlag: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -97,6 +98,24 @@ export namespace BaselineForecast {
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResidualId'
+     */
+    readonly residualId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +158,8 @@ export interface BaselineForecast extends $ObjectTypeDefinition {
     strictProps: BaselineForecast.StrictProps;
     requiredProps: 'baselineId';
     apiName: 'BaselineForecast';
-    description: 'A reference forecast (e.g., climatology) against which actor forecasts are scored. Skill is never pooled across different baselines.';
-    displayName: 'ベースライン予測 (Baseline Forecast)';
+    description: 'A climatology or reference baseline against which actor forecasts are scored; skill is never pooled across different baselines.';
+    displayName: 'Baseline Forecast';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,31 +167,18 @@ export interface BaselineForecast extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      evaluatingBaseline: $ObjectMetadata.Link<SkillBand, false>;
-      forecastedBaselines: $ObjectMetadata.Link<ForecastActor, false>;
+      basisResidual: $ObjectMetadata.Link<ScoreResidual, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'baselineId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'ActorId'
-       */
-      actorId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'BandId'
-       */
-      bandId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,15 +188,21 @@ export interface BaselineForecast extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BaselineName'
+       *   display name: 'BaselineLabel'
        */
-      baselineName: $PropertyDef<'string', 'nullable', 'single'>;
+      baselineLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'BaselineType'
        */
       baselineType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,6 +224,12 @@ export interface BaselineForecast extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EstablishedFlag'
+       */
+      establishedFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -221,6 +239,24 @@ export interface BaselineForecast extends $ObjectTypeDefinition {
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResidualId'
+       */
+      residualId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

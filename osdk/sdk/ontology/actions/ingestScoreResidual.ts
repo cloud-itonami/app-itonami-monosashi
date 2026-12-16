@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestScoreResidual {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bandId: {
-      displayName: 'BandId';
+    actorId: {
+      displayName: 'ActorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -35,12 +41,6 @@ export namespace ingestScoreResidual {
       nullable: false;
       type: 'boolean';
     };
-    evaluationTimestamp: {
-      displayName: 'EvaluationTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,11 +53,23 @@ export namespace ingestScoreResidual {
       nullable: false;
       type: 'string';
     };
-    logScoreValue: {
-      displayName: 'LogScoreValue';
+    ingestionTimestamp: {
+      displayName: 'IngestionTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    logscoreValue: {
+      displayName: 'LogscoreValue';
       multiplicity: false;
       nullable: false;
       type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     pinballValue: {
       displayName: 'PinballValue';
@@ -70,6 +82,12 @@ export namespace ingestScoreResidual {
       multiplicity: false;
       nullable: true;
       type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     residualId: {
       displayName: 'ResidualId';
@@ -98,10 +116,12 @@ export namespace ingestScoreResidual {
   };
 
   /**
-   * Ingests a new proper-scoring residual (CRPS, pinball, logscore, PIT, skill-vs-baseline) from mitooshi into the evaluation pipeline.
+   * Ingests a new empirical score residual (CRPS, pinball, logscore, skill-vs-baseline, PIT) from mitooshi for a given (actor, baseline) pair.
    */
   export interface Params {
-    readonly bandId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly actorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -109,17 +129,21 @@ export namespace ingestScoreResidual {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly evaluationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly logScoreValue: ActionParam.PrimitiveType<'double'>;
+    readonly ingestionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly logscoreValue: ActionParam.PrimitiveType<'double'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly pinballValue: ActionParam.PrimitiveType<'double'>;
 
     readonly pitValue?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly residualId: ActionParam.PrimitiveType<'string'>;
 
@@ -133,7 +157,7 @@ export namespace ingestScoreResidual {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Ingests a new proper-scoring residual (CRPS, pinball, logscore, PIT, skill-vs-baseline) from mitooshi into the evaluation pipeline.
+     * Ingests a new empirical score residual (CRPS, pinball, logscore, skill-vs-baseline, PIT) from mitooshi for a given (actor, baseline) pair.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestScoreResidual.Params,
@@ -148,22 +172,25 @@ export namespace ingestScoreResidual {
 }
 
 /**
- * Ingests a new proper-scoring residual (CRPS, pinball, logscore, PIT, skill-vs-baseline) from mitooshi into the evaluation pipeline.
+ * Ingests a new empirical score residual (CRPS, pinball, logscore, skill-vs-baseline, PIT) from mitooshi for a given (actor, baseline) pair.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [bandId]
+ * @param {ActionParam.PrimitiveType<"string">} [actorId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"double">} crpsValue
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} [evaluationTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} logScoreValue
+ * @param {ActionParam.PrimitiveType<"timestamp">} [ingestionTimestamp]
+ * @param {ActionParam.PrimitiveType<"double">} logscoreValue
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"double">} pinballValue
  * @param {ActionParam.PrimitiveType<"double">} [pitValue]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} residualId
  * @param {ActionParam.PrimitiveType<"double">} [skillVsBaseline]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -172,8 +199,8 @@ export namespace ingestScoreResidual {
 export interface ingestScoreResidual extends ActionDefinition<ingestScoreResidual.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestScoreResidual';
-    description: 'Ingests a new proper-scoring residual (CRPS, pinball, logscore, PIT, skill-vs-baseline) from mitooshi into the evaluation pipeline.';
-    displayName: 'スコア残差取込 (Ingest Score Residual)';
+    description: 'Ingests a new empirical score residual (CRPS, pinball, logscore, skill-vs-baseline, PIT) from mitooshi for a given (actor, baseline) pair.';
+    displayName: 'Ingest Score Residual';
     modifiedEntities: {
       ScoreResidual: {
         created: true;

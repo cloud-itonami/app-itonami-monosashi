@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerForecastActor {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    activationTimestamp: {
-      displayName: 'ActivationTimestamp';
+    activeFlag: {
+      displayName: 'ActiveFlag';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'boolean';
     };
     actorId: {
       displayName: 'ActorId';
@@ -23,10 +23,16 @@ export namespace registerForecastActor {
       nullable: false;
       type: 'string';
     };
-    actorName: {
-      displayName: 'ActorName';
+    actorLabel: {
+      displayName: 'ActorLabel';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -34,12 +40,6 @@ export namespace registerForecastActor {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    domainScope: {
-      displayName: 'DomainScope';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,11 +59,29 @@ export namespace registerForecastActor {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceEngine: {
+      displayName: 'SourceEngine';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,18 +98,18 @@ export namespace registerForecastActor {
   };
 
   /**
-   * Registers a new predictive actor into the monosashi yardstick for ongoing skill evaluation.
+   * Registers a new predictive actor (from mitooshi, tsuchifumi, or hakoniwa) into the monosashi yardstick for evaluation.
    */
   export interface Params {
-    readonly activationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly activeFlag: ActionParam.PrimitiveType<'boolean'>;
 
     readonly actorId: ActionParam.PrimitiveType<'string'>;
 
-    readonly actorName: ActionParam.PrimitiveType<'string'>;
+    readonly actorLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly domainScope: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,7 +117,13 @@ export namespace registerForecastActor {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registrationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceEngine?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace registerForecastActor {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new predictive actor into the monosashi yardstick for ongoing skill evaluation.
+     * Registers a new predictive actor (from mitooshi, tsuchifumi, or hakoniwa) into the monosashi yardstick for evaluation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerForecastActor.Params,
@@ -124,29 +148,32 @@ export namespace registerForecastActor {
 }
 
 /**
- * Registers a new predictive actor into the monosashi yardstick for ongoing skill evaluation.
+ * Registers a new predictive actor (from mitooshi, tsuchifumi, or hakoniwa) into the monosashi yardstick for evaluation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} activationTimestamp
+ * @param {ActionParam.PrimitiveType<"boolean">} activeFlag
  * @param {ActionParam.PrimitiveType<"string">} actorId
- * @param {ActionParam.PrimitiveType<"string">} actorName
+ * @param {ActionParam.PrimitiveType<"string">} actorLabel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} domainScope
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registrationTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceEngine]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerForecastActor extends ActionDefinition<registerForecastActor.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerForecastActor';
-    description: 'Registers a new predictive actor into the monosashi yardstick for ongoing skill evaluation.';
-    displayName: '予測主体登録 (Register Forecast Actor)';
+    description: 'Registers a new predictive actor (from mitooshi, tsuchifumi, or hakoniwa) into the monosashi yardstick for evaluation.';
+    displayName: 'Register Forecast Actor';
     modifiedEntities: {
       ForecastActor: {
         created: true;
