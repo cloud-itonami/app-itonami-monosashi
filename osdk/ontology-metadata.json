@@ -2,8 +2,8 @@
   "actionTypes": {
     "compute-skill-band": {
       "apiName": "compute-skill-band",
-      "description": "Computes a distribution-only skill band (p10/p50/p90) for a given (actor, baseline) pair from score residuals. Enforces that skill is never pooled across baselines.",
-      "displayName": "スキル帯域算出 (Compute Skill Band)",
+      "description": "Computes a distribution-only skill band (p10/p50/p90) from aggregated residuals for a specific (actor, baseline) pair.",
+      "displayName": "Compute Skill Band",
       "operations": [
         {
           "objectTypeApiName": "SkillBand",
@@ -29,12 +29,12 @@
           "required": true,
           "typeClasses": []
         },
-        "calibrationDeviation": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CalibrationDeviation",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -127,31 +127,67 @@
             }
           }
         },
-        "p10Score": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "p10Quantile": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "P10Score",
+          "displayName": "P10Quantile",
           "required": true,
           "typeClasses": []
         },
-        "p50Score": {
+        "p50Quantile": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "P50Score",
+          "displayName": "P50Quantile",
           "required": true,
           "typeClasses": []
         },
-        "p90Score": {
+        "p90Quantile": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "P90Score",
+          "displayName": "P90Quantile",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "residualId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ResidualId",
+          "required": false,
+          "typeClasses": []
+        },
+        "rewardForbiddenFlag": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "RewardForbiddenFlag",
+          "required": false,
           "typeClasses": []
         },
         "sampleCount": {
@@ -187,8 +223,8 @@
     },
     "establish-baseline": {
       "apiName": "establish-baseline",
-      "description": "Establishes a new reference baseline (climatology, persistence, naive) against which actor forecasts will be scored.",
-      "displayName": "ベースライン確立 (Establish Baseline)",
+      "description": "Establishes and locks a new baseline forecast (climatology, persistence, or naive) for use in skill evaluation.",
+      "displayName": "Establish Baseline",
       "operations": [
         {
           "objectTypeApiName": "BaselineForecast",
@@ -196,24 +232,6 @@
         }
       ],
       "parameters": {
-        "actorId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ActorId",
-          "required": false,
-          "typeClasses": []
-        },
-        "bandId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "BandId",
-          "required": false,
-          "typeClasses": []
-        },
         "baselineId": {
           "dataType": {
             "type": "string"
@@ -223,12 +241,12 @@
           "required": true,
           "typeClasses": []
         },
-        "baselineName": {
+        "baselineLabel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BaselineName",
+          "displayName": "BaselineLabel",
           "required": true,
           "typeClasses": []
         },
@@ -239,6 +257,15 @@
           "description": "",
           "displayName": "BaselineType",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -266,6 +293,15 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
+          "typeClasses": []
+        },
+        "establishedFlag": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EstablishedFlag",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -330,6 +366,33 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "residualId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ResidualId",
+          "required": false,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -354,8 +417,8 @@
     },
     "ingest-score-residual": {
       "apiName": "ingest-score-residual",
-      "description": "Ingests a new proper-scoring residual (CRPS, pinball, logscore, PIT, skill-vs-baseline) from mitooshi into the evaluation pipeline.",
-      "displayName": "スコア残差取込 (Ingest Score Residual)",
+      "description": "Ingests a new empirical score residual (CRPS, pinball, logscore, skill-vs-baseline, PIT) from mitooshi for a given (actor, baseline) pair.",
+      "displayName": "Ingest Score Residual",
       "operations": [
         {
           "objectTypeApiName": "ScoreResidual",
@@ -363,12 +426,21 @@
         }
       ],
       "parameters": {
-        "bandId": {
+        "actorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BandId",
+          "displayName": "ActorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -399,15 +471,6 @@
           "required": true,
           "typeClasses": []
         },
-        "evaluationTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EvaluationTimestamp",
-          "required": false,
-          "typeClasses": []
-        },
         "executionMode": {
           "dataType": {
             "type": "string"
@@ -470,13 +533,31 @@
             }
           }
         },
-        "logScoreValue": {
+        "ingestionTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "IngestionTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "logscoreValue": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "LogScoreValue",
+          "displayName": "LogscoreValue",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "pinballValue": {
@@ -494,6 +575,15 @@
           },
           "description": "",
           "displayName": "PitValue",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -539,8 +629,8 @@
     },
     "register-forecast-actor": {
       "apiName": "register-forecast-actor",
-      "description": "Registers a new predictive actor into the monosashi yardstick for ongoing skill evaluation.",
-      "displayName": "予測主体登録 (Register Forecast Actor)",
+      "description": "Registers a new predictive actor (from mitooshi, tsuchifumi, or hakoniwa) into the monosashi yardstick for evaluation.",
+      "displayName": "Register Forecast Actor",
       "operations": [
         {
           "objectTypeApiName": "ForecastActor",
@@ -548,12 +638,12 @@
         }
       ],
       "parameters": {
-        "activationTimestamp": {
+        "activeFlag": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "ActivationTimestamp",
+          "displayName": "ActiveFlag",
           "required": true,
           "typeClasses": []
         },
@@ -566,13 +656,22 @@
           "required": true,
           "typeClasses": []
         },
-        "actorName": {
+        "actorLabel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActorName",
+          "displayName": "ActorLabel",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -581,15 +680,6 @@
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "domainScope": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DomainScope",
           "required": true,
           "typeClasses": []
         },
@@ -664,12 +754,39 @@
             }
           }
         },
-        "isActive": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegistrationTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceEngine": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceEngine",
           "required": false,
           "typeClasses": []
         },
@@ -697,8 +814,8 @@
     },
     "validate-band-coherence": {
       "apiName": "validate-band-coherence",
-      "description": "Runs a tsuchifumi cross-check to validate whether the computed skill band is coherent with the system-dynamics ensemble band-width.",
-      "displayName": "帯域整合性検証 (Validate Band Coherence)",
+      "description": "Cross-checks a computed skill band against the tsuchifumi system-dynamics ensemble to detect width incoherence.",
+      "displayName": "Validate Band Coherence",
       "operations": [
         {
           "objectTypeApiName": "BandCoherenceCheck",
@@ -712,6 +829,15 @@
           },
           "description": "",
           "displayName": "BandId",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -739,6 +865,15 @@
           },
           "description": "",
           "displayName": "CoherenceRatio",
+          "required": false,
+          "typeClasses": []
+        },
+        "coherentFlag": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "CoherentFlag",
           "required": false,
           "typeClasses": []
         },
@@ -849,12 +984,21 @@
             }
           }
         },
-        "isCoherent": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsCoherent",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -883,117 +1027,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-monosashi under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "BandCoherenceCheck": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1002,11 +1138,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "checkedBand",
+          "apiName": "subjectingBand",
           "cardinality": "ONE",
-          "displayName": "checkedBand",
+          "displayName": "subjectingBand",
           "foreignKeyPropertyApiName": "bandId",
-          "linkTypeRid": "ri.SkillBand.cross-checked-by-coherence.BandCoherenceCheck",
+          "linkTypeRid": "ri.SkillBand.band-subject-to-coherence.BandCoherenceCheck",
           "objectTypeApiName": "SkillBand",
           "status": "ACTIVE"
         }
@@ -1015,8 +1151,8 @@
         "aliases": [],
         "apiName": "BandCoherenceCheck",
         "datasources": [],
-        "description": "A diagnostic cross-check from tsuchifumi (土踏み) that validates whether the skill band is coherent with the system-dynamics ensemble (p10/p50/p90 band-width).",
-        "displayName": "帯域整合性検査 (Band Coherence Check)",
+        "description": "A diagnostic cross-check comparing skill band widths against system-dynamics ensemble band widths from tsuchifumi to detect incoherence.",
+        "displayName": "Band Coherence Check",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1031,6 +1167,18 @@
             },
             "displayName": "BandId",
             "rid": "ri.BandCoherenceCheck.bandId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BandCoherenceCheck.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1067,6 +1215,18 @@
             },
             "displayName": "CoherenceRatio",
             "rid": "ri.BandCoherenceCheck.coherenceRatio",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "coherentFlag": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "CoherentFlag",
+            "rid": "ri.BandCoherenceCheck.coherentFlag",
             "status": {
               "type": "active"
             },
@@ -1157,12 +1317,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCoherent": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsCoherent",
-            "rid": "ri.BandCoherenceCheck.isCoherent",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BandCoherenceCheck.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BandCoherenceCheck.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1203,7 +1375,7 @@
     "BaselineForecast": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1212,21 +1384,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "evaluatingBaseline",
+          "apiName": "basisResidual",
           "cardinality": "ONE",
-          "displayName": "evaluatingBaseline",
-          "foreignKeyPropertyApiName": "bandId",
-          "linkTypeRid": "ri.SkillBand.evaluated-against-baseline.BaselineForecast",
-          "objectTypeApiName": "SkillBand",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "forecastedBaselines",
-          "cardinality": "ONE",
-          "displayName": "forecastedBaselines",
-          "foreignKeyPropertyApiName": "actorId",
-          "linkTypeRid": "ri.ForecastActor.forecasts-against-baseline.BaselineForecast",
-          "objectTypeApiName": "ForecastActor",
+          "displayName": "basisResidual",
+          "foreignKeyPropertyApiName": "residualId",
+          "linkTypeRid": "ri.ScoreResidual.residual-basis-baseline.BaselineForecast",
+          "objectTypeApiName": "ScoreResidual",
           "status": "ACTIVE"
         }
       ],
@@ -1234,8 +1397,8 @@
         "aliases": [],
         "apiName": "BaselineForecast",
         "datasources": [],
-        "description": "A reference forecast (e.g., climatology) against which actor forecasts are scored. Skill is never pooled across different baselines.",
-        "displayName": "ベースライン予測 (Baseline Forecast)",
+        "description": "A climatology or reference baseline against which actor forecasts are scored; skill is never pooled across different baselines.",
+        "displayName": "Baseline Forecast",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1244,30 +1407,6 @@
         "pluralDisplayName": "",
         "primaryKey": "baselineId",
         "properties": {
-          "actorId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ActorId",
-            "rid": "ri.BaselineForecast.actorId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "bandId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "BandId",
-            "rid": "ri.BaselineForecast.bandId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "baselineId": {
             "dataType": {
               "type": "string"
@@ -1280,12 +1419,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "baselineName": {
+          "baselineLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BaselineName",
-            "rid": "ri.BaselineForecast.baselineName",
+            "displayName": "BaselineLabel",
+            "rid": "ri.BaselineForecast.baselineLabel",
             "status": {
               "type": "active"
             },
@@ -1298,6 +1437,18 @@
             },
             "displayName": "BaselineType",
             "rid": "ri.BaselineForecast.baselineType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BaselineForecast.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1340,6 +1491,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "establishedFlag": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EstablishedFlag",
+            "rid": "ri.BaselineForecast.establishedFlag",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1358,6 +1521,42 @@
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.BaselineForecast.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BaselineForecast.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BaselineForecast.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "residualId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ResidualId",
+            "rid": "ri.BaselineForecast.residualId",
             "status": {
               "type": "active"
             },
@@ -1398,7 +1597,7 @@
     "ForecastActor": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1407,19 +1606,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "producedBands",
+          "apiName": "producedResiduals",
           "cardinality": "MANY",
-          "displayName": "producedBands",
-          "linkTypeRid": "ri.ForecastActor.produces-skill-band.SkillBand",
+          "displayName": "producedResiduals",
+          "linkTypeRid": "ri.ForecastActor.actor-produces-residual.ScoreResidual",
+          "objectTypeApiName": "ScoreResidual",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "subjectedBands",
+          "cardinality": "MANY",
+          "displayName": "subjectedBands",
+          "linkTypeRid": "ri.ForecastActor.actor-subject-to-band.SkillBand",
           "objectTypeApiName": "SkillBand",
           "status": "ACTIVE"
         },
         {
-          "apiName": "forecastsAgainst",
-          "cardinality": "MANY",
-          "displayName": "forecastsAgainst",
-          "linkTypeRid": "ri.ForecastActor.forecasts-against-baseline.BaselineForecast",
-          "objectTypeApiName": "BaselineForecast",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.monosashi-skill-yardstick-to-repository-anchor.ForecastActor",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.monosashi-skill-yardstick-to-canonical-parent.ForecastActor",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1427,8 +1644,8 @@
         "aliases": [],
         "apiName": "ForecastActor",
         "datasources": [],
-        "description": "A predictive actor whose forecasts are evaluated by monosashi. Each actor is bound to a specific domain and produces distributional forecasts.",
-        "displayName": "予測主体 (Forecast Actor)",
+        "description": "A registered predictive actor whose forecasts are scored by monosashi; actors are evaluated per-baseline and never pooled across baselines.",
+        "displayName": "Forecast Actor",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1437,12 +1654,12 @@
         "pluralDisplayName": "",
         "primaryKey": "actorId",
         "properties": {
-          "activationTimestamp": {
+          "activeFlag": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "ActivationTimestamp",
-            "rid": "ri.ForecastActor.activationTimestamp",
+            "displayName": "ActiveFlag",
+            "rid": "ri.ForecastActor.activeFlag",
             "status": {
               "type": "active"
             },
@@ -1461,12 +1678,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "actorName": {
+          "actorLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorName",
-            "rid": "ri.ForecastActor.actorName",
+            "displayName": "ActorLabel",
+            "rid": "ri.ForecastActor.actorLabel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ForecastActor.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1479,18 +1708,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.ForecastActor.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "domainScope": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DomainScope",
-            "rid": "ri.ForecastActor.domainScope",
             "status": {
               "type": "active"
             },
@@ -1533,12 +1750,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActive",
-            "rid": "ri.ForecastActor.isActive",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ForecastActor.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.ForecastActor.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ForecastActor.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceEngine": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceEngine",
+            "rid": "ri.ForecastActor.sourceEngine",
             "status": {
               "type": "active"
             },
@@ -1579,7 +1832,7 @@
     "ScoreResidual": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1588,11 +1841,27 @@
       },
       "linkTypes": [
         {
-          "apiName": "containingBand",
+          "apiName": "producingActor",
           "cardinality": "ONE",
-          "displayName": "containingBand",
-          "foreignKeyPropertyApiName": "bandId",
-          "linkTypeRid": "ri.SkillBand.contains-residuals.ScoreResidual",
+          "displayName": "producingActor",
+          "foreignKeyPropertyApiName": "actorId",
+          "linkTypeRid": "ri.ForecastActor.actor-produces-residual.ScoreResidual",
+          "objectTypeApiName": "ForecastActor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "basisBaselines",
+          "cardinality": "MANY",
+          "displayName": "basisBaselines",
+          "linkTypeRid": "ri.ScoreResidual.residual-basis-baseline.BaselineForecast",
+          "objectTypeApiName": "BaselineForecast",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "aggregatedBands",
+          "cardinality": "MANY",
+          "displayName": "aggregatedBands",
+          "linkTypeRid": "ri.ScoreResidual.residual-aggregates-band.SkillBand",
           "objectTypeApiName": "SkillBand",
           "status": "ACTIVE"
         }
@@ -1601,8 +1870,8 @@
         "aliases": [],
         "apiName": "ScoreResidual",
         "datasources": [],
-        "description": "An individual proper-scoring residual from mitooshi (見通し), representing one forecast evaluation event against a baseline.",
-        "displayName": "スコア残差 (Score Residual)",
+        "description": "An empirical, outcome-verified skill measurement for a specific (actor, baseline) pair, capturing CRPS, pinball, logscore, skill-vs-baseline, and PIT metrics.",
+        "displayName": "Score Residual",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1611,12 +1880,24 @@
         "pluralDisplayName": "",
         "primaryKey": "residualId",
         "properties": {
-          "bandId": {
+          "actorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BandId",
-            "rid": "ri.ScoreResidual.bandId",
+            "displayName": "ActorId",
+            "rid": "ri.ScoreResidual.actorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ScoreResidual.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1659,18 +1940,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "evaluationTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EvaluationTimestamp",
-            "rid": "ri.ScoreResidual.evaluationTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1695,12 +1964,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "logScoreValue": {
+          "ingestionTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "IngestionTimestamp",
+            "rid": "ri.ScoreResidual.ingestionTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "logscoreValue": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "LogScoreValue",
-            "rid": "ri.ScoreResidual.logScoreValue",
+            "displayName": "LogscoreValue",
+            "rid": "ri.ScoreResidual.logscoreValue",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ScoreResidual.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1725,6 +2018,18 @@
             },
             "displayName": "PitValue",
             "rid": "ri.ScoreResidual.pitValue",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ScoreResidual.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1789,7 +2094,7 @@
     "SkillBand": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1798,36 +2103,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "producingActor",
+          "apiName": "aggregatingResidual",
           "cardinality": "ONE",
-          "displayName": "producingActor",
-          "foreignKeyPropertyApiName": "actorId",
-          "linkTypeRid": "ri.ForecastActor.produces-skill-band.SkillBand",
-          "objectTypeApiName": "ForecastActor",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "evaluatedBands",
-          "cardinality": "MANY",
-          "displayName": "evaluatedBands",
-          "linkTypeRid": "ri.SkillBand.evaluated-against-baseline.BaselineForecast",
-          "objectTypeApiName": "BaselineForecast",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "containedResiduals",
-          "cardinality": "MANY",
-          "displayName": "containedResiduals",
-          "linkTypeRid": "ri.SkillBand.contains-residuals.ScoreResidual",
+          "displayName": "aggregatingResidual",
+          "foreignKeyPropertyApiName": "residualId",
+          "linkTypeRid": "ri.ScoreResidual.residual-aggregates-band.SkillBand",
           "objectTypeApiName": "ScoreResidual",
           "status": "ACTIVE"
         },
         {
-          "apiName": "coherenceChecks",
+          "apiName": "subjectedChecks",
           "cardinality": "MANY",
-          "displayName": "coherenceChecks",
-          "linkTypeRid": "ri.SkillBand.cross-checked-by-coherence.BandCoherenceCheck",
+          "displayName": "subjectedChecks",
+          "linkTypeRid": "ri.SkillBand.band-subject-to-coherence.BandCoherenceCheck",
           "objectTypeApiName": "BandCoherenceCheck",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "subjectingActor",
+          "cardinality": "ONE",
+          "displayName": "subjectingActor",
+          "foreignKeyPropertyApiName": "actorId",
+          "linkTypeRid": "ri.ForecastActor.actor-subject-to-band.SkillBand",
+          "objectTypeApiName": "ForecastActor",
           "status": "ACTIVE"
         }
       ],
@@ -1835,8 +2133,8 @@
         "aliases": [],
         "apiName": "SkillBand",
         "datasources": [],
-        "description": "A distribution-only skill measurement for a specific (actor, baseline) pair. Skill is never pooled across baselines; output is always a distribution band (p10/p50/p90).",
-        "displayName": "スキル帯域 (Skill Band)",
+        "description": "A distribution-only skill band computed per (actor, baseline) pair, containing p10/p50/p90 quantiles; structurally forbidden from becoming a reward target.",
+        "displayName": "Skill Band",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1869,12 +2167,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "calibrationDeviation": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "CalibrationDeviation",
-            "rid": "ri.SkillBand.calibrationDeviation",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SkillBand.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1941,36 +2239,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "p10Score": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "P10Score",
-            "rid": "ri.SkillBand.p10Score",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SkillBand.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "p50Score": {
+          "p10Quantile": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "P50Score",
-            "rid": "ri.SkillBand.p50Score",
+            "displayName": "P10Quantile",
+            "rid": "ri.SkillBand.p10Quantile",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "p90Score": {
+          "p50Quantile": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "P90Score",
-            "rid": "ri.SkillBand.p90Score",
+            "displayName": "P50Quantile",
+            "rid": "ri.SkillBand.p50Quantile",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "p90Quantile": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "P90Quantile",
+            "rid": "ri.SkillBand.p90Quantile",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SkillBand.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "residualId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ResidualId",
+            "rid": "ri.SkillBand.residualId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rewardForbiddenFlag": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "RewardForbiddenFlag",
+            "rid": "ri.SkillBand.rewardForbiddenFlag",
             "status": {
               "type": "active"
             },
@@ -2019,54 +2365,176 @@
         "titleProperty": "bandId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "monosashiSkillYardstickGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "monosashiSkillYardstickGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.monosashi-skill-yardstick-to-repository-anchor.ForecastActor",
+          "objectTypeApiName": "ForecastActor",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "monosashiSkillYardstickDomainItems",
+          "cardinality": "MANY",
+          "displayName": "monosashiSkillYardstickDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.monosashi-skill-yardstick-to-canonical-parent.ForecastActor",
+          "objectTypeApiName": "ForecastActor",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiMonosashi",
-    "description": "A predictive-actor skill evaluation ontology that measures forecast quality via proper scoring rules, enforces distribution-only output, and structurally prevents the yardstick from becoming a reward",
-    "displayName": "Monosashi Skill Yardstick",
+    "description": "A proper-scoring meta-evaluator ontology that measures how well predictive actors forecast against baselines, producing distribution-only skill bands while remaining structurally forbidden from becomi",
+    "displayName": "Monosashi Predictive-Actor Skill Yardstick",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-monosashi-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

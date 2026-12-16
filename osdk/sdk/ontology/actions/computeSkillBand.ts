@@ -23,11 +23,11 @@ export namespace computeSkillBand {
       nullable: false;
       type: 'string';
     };
-    calibrationDeviation: {
-      displayName: 'CalibrationDeviation';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     computationTimestamp: {
       displayName: 'ComputationTimestamp';
@@ -59,23 +59,47 @@ export namespace computeSkillBand {
       nullable: false;
       type: 'string';
     };
-    p10Score: {
-      displayName: 'P10Score';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    p10Quantile: {
+      displayName: 'P10Quantile';
       multiplicity: false;
       nullable: false;
       type: 'double';
     };
-    p50Score: {
-      displayName: 'P50Score';
+    p50Quantile: {
+      displayName: 'P50Quantile';
       multiplicity: false;
       nullable: false;
       type: 'double';
     };
-    p90Score: {
-      displayName: 'P90Score';
+    p90Quantile: {
+      displayName: 'P90Quantile';
       multiplicity: false;
       nullable: false;
       type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    residualId: {
+      displayName: 'ResidualId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rewardForbiddenFlag: {
+      displayName: 'RewardForbiddenFlag';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     sampleCount: {
       displayName: 'SampleCount';
@@ -98,14 +122,14 @@ export namespace computeSkillBand {
   };
 
   /**
-   * Computes a distribution-only skill band (p10/p50/p90) for a given (actor, baseline) pair from score residuals. Enforces that skill is never pooled across baselines.
+   * Computes a distribution-only skill band (p10/p50/p90) from aggregated residuals for a specific (actor, baseline) pair.
    */
   export interface Params {
     readonly actorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly bandId: ActionParam.PrimitiveType<'string'>;
 
-    readonly calibrationDeviation?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly computationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,11 +141,19 @@ export namespace computeSkillBand {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly p10Score: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly p50Score: ActionParam.PrimitiveType<'double'>;
+    readonly p10Quantile: ActionParam.PrimitiveType<'double'>;
 
-    readonly p90Score: ActionParam.PrimitiveType<'double'>;
+    readonly p50Quantile: ActionParam.PrimitiveType<'double'>;
+
+    readonly p90Quantile: ActionParam.PrimitiveType<'double'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly residualId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rewardForbiddenFlag?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly sampleCount?: ActionParam.PrimitiveType<'integer'> | null;
 
@@ -133,7 +165,7 @@ export namespace computeSkillBand {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Computes a distribution-only skill band (p10/p50/p90) for a given (actor, baseline) pair from score residuals. Enforces that skill is never pooled across baselines.
+     * Computes a distribution-only skill band (p10/p50/p90) from aggregated residuals for a specific (actor, baseline) pair.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: computeSkillBand.Params,
@@ -148,7 +180,7 @@ export namespace computeSkillBand {
 }
 
 /**
- * Computes a distribution-only skill band (p10/p50/p90) for a given (actor, baseline) pair from score residuals. Enforces that skill is never pooled across baselines.
+ * Computes a distribution-only skill band (p10/p50/p90) from aggregated residuals for a specific (actor, baseline) pair.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
@@ -156,15 +188,19 @@ export namespace computeSkillBand {
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} [actorId]
  * @param {ActionParam.PrimitiveType<"string">} bandId
- * @param {ActionParam.PrimitiveType<"double">} [calibrationDeviation]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [computationTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} p10Score
- * @param {ActionParam.PrimitiveType<"double">} p50Score
- * @param {ActionParam.PrimitiveType<"double">} p90Score
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} p10Quantile
+ * @param {ActionParam.PrimitiveType<"double">} p50Quantile
+ * @param {ActionParam.PrimitiveType<"double">} p90Quantile
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [residualId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [rewardForbiddenFlag]
  * @param {ActionParam.PrimitiveType<"integer">} [sampleCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -172,8 +208,8 @@ export namespace computeSkillBand {
 export interface computeSkillBand extends ActionDefinition<computeSkillBand.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'computeSkillBand';
-    description: 'Computes a distribution-only skill band (p10/p50/p90) for a given (actor, baseline) pair from score residuals. Enforces that skill is never pooled across baselines.';
-    displayName: 'スキル帯域算出 (Compute Skill Band)';
+    description: 'Computes a distribution-only skill band (p10/p50/p90) from aggregated residuals for a specific (actor, baseline) pair.';
+    displayName: 'Compute Skill Band';
     modifiedEntities: {
       SkillBand: {
         created: true;

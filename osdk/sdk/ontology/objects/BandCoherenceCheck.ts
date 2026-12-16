@@ -18,9 +18,11 @@ import type {
 export namespace BandCoherenceCheck {
   export type PropertyKeys =
     | 'bandId'
+    | 'canonicalTargetId'
     | 'checkId'
     | 'checkTimestamp'
     | 'coherenceRatio'
+    | 'coherentFlag'
     | 'createdAt'
     | 'egressPermitted'
     | 'ensembleP10'
@@ -28,12 +30,13 @@ export namespace BandCoherenceCheck {
     | 'ensembleP90'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCoherent'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly checkedBand: $SingleLinkAccessor<SkillBand>;
+    readonly subjectingBand: $SingleLinkAccessor<SkillBand>;
   }
 
   export interface Props {
@@ -43,6 +46,12 @@ export namespace BandCoherenceCheck {
      *   display name: 'BandId'
      */
     readonly bandId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,6 +70,12 @@ export namespace BandCoherenceCheck {
      *   display name: 'CoherenceRatio'
      */
     readonly coherenceRatio: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CoherentFlag'
+     */
+    readonly coherentFlag: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -106,9 +121,15 @@ export namespace BandCoherenceCheck {
     /**
      *   property status: active
      *
-     *   display name: 'IsCoherent'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isCoherent: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -151,8 +172,8 @@ export interface BandCoherenceCheck extends $ObjectTypeDefinition {
     strictProps: BandCoherenceCheck.StrictProps;
     requiredProps: 'checkId';
     apiName: 'BandCoherenceCheck';
-    description: 'A diagnostic cross-check from tsuchifumi (土踏み) that validates whether the skill band is coherent with the system-dynamics ensemble (p10/p50/p90 band-width).';
-    displayName: '帯域整合性検査 (Band Coherence Check)';
+    description: 'A diagnostic cross-check comparing skill band widths against system-dynamics ensemble band widths from tsuchifumi to detect incoherence.';
+    displayName: 'Band Coherence Check';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -160,13 +181,13 @@ export interface BandCoherenceCheck extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      checkedBand: $ObjectMetadata.Link<SkillBand, false>;
+      subjectingBand: $ObjectMetadata.Link<SkillBand, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'checkId';
@@ -178,6 +199,12 @@ export interface BandCoherenceCheck extends $ObjectTypeDefinition {
        *   display name: 'BandId'
        */
       bandId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,6 +223,12 @@ export interface BandCoherenceCheck extends $ObjectTypeDefinition {
        *   display name: 'CoherenceRatio'
        */
       coherenceRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CoherentFlag'
+       */
+      coherentFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -241,9 +274,15 @@ export interface BandCoherenceCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCoherent'
+       *   display name: 'OntologyVerificationState'
        */
-      isCoherent: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,26 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace establishBaseline {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorId: {
-      displayName: 'ActorId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    bandId: {
-      displayName: 'BandId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     baselineId: {
       displayName: 'BaselineId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    baselineName: {
-      displayName: 'BaselineName';
+    baselineLabel: {
+      displayName: 'BaselineLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -39,6 +27,12 @@ export namespace establishBaseline {
       displayName: 'BaselineType';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -59,6 +53,12 @@ export namespace establishBaseline {
       nullable: false;
       type: 'boolean';
     };
+    establishedFlag: {
+      displayName: 'EstablishedFlag';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -69,6 +69,24 @@ export namespace establishBaseline {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    residualId: {
+      displayName: 'ResidualId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,18 +104,16 @@ export namespace establishBaseline {
   };
 
   /**
-   * Establishes a new reference baseline (climatology, persistence, naive) against which actor forecasts will be scored.
+   * Establishes and locks a new baseline forecast (climatology, persistence, or naive) for use in skill evaluation.
    */
   export interface Params {
-    readonly actorId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly bandId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly baselineId: ActionParam.PrimitiveType<'string'>;
 
-    readonly baselineName: ActionParam.PrimitiveType<'string'>;
+    readonly baselineLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly baselineType: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +121,17 @@ export namespace establishBaseline {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly establishedFlag?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly residualId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace establishBaseline {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Establishes a new reference baseline (climatology, persistence, naive) against which actor forecasts will be scored.
+     * Establishes and locks a new baseline forecast (climatology, persistence, or naive) for use in skill evaluation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: establishBaseline.Params,
@@ -132,30 +156,33 @@ export namespace establishBaseline {
 }
 
 /**
- * Establishes a new reference baseline (climatology, persistence, naive) against which actor forecasts will be scored.
+ * Establishes and locks a new baseline forecast (climatology, persistence, or naive) for use in skill evaluation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [actorId]
- * @param {ActionParam.PrimitiveType<"string">} [bandId]
  * @param {ActionParam.PrimitiveType<"string">} baselineId
- * @param {ActionParam.PrimitiveType<"string">} baselineName
+ * @param {ActionParam.PrimitiveType<"string">} baselineLabel
  * @param {ActionParam.PrimitiveType<"string">} baselineType
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} creationTimestamp
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"boolean">} [establishedFlag]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [residualId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface establishBaseline extends ActionDefinition<establishBaseline.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'establishBaseline';
-    description: 'Establishes a new reference baseline (climatology, persistence, naive) against which actor forecasts will be scored.';
-    displayName: 'ベースライン確立 (Establish Baseline)';
+    description: 'Establishes and locks a new baseline forecast (climatology, persistence, or naive) for use in skill evaluation.';
+    displayName: 'Establish Baseline';
     modifiedEntities: {
       BaselineForecast: {
         created: true;

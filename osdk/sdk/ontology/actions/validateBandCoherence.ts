@@ -17,6 +17,12 @@ export namespace validateBandCoherence {
       nullable: true;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     checkId: {
       displayName: 'CheckId';
       multiplicity: false;
@@ -34,6 +40,12 @@ export namespace validateBandCoherence {
       multiplicity: false;
       nullable: true;
       type: 'double';
+    };
+    coherentFlag: {
+      displayName: 'CoherentFlag';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -77,11 +89,17 @@ export namespace validateBandCoherence {
       nullable: false;
       type: 'string';
     };
-    isCoherent: {
-      displayName: 'IsCoherent';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -98,16 +116,20 @@ export namespace validateBandCoherence {
   };
 
   /**
-   * Runs a tsuchifumi cross-check to validate whether the computed skill band is coherent with the system-dynamics ensemble band-width.
+   * Cross-checks a computed skill band against the tsuchifumi system-dynamics ensemble to detect width incoherence.
    */
   export interface Params {
     readonly bandId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly checkId: ActionParam.PrimitiveType<'string'>;
 
     readonly checkTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly coherenceRatio?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly coherentFlag?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -123,7 +145,9 @@ export namespace validateBandCoherence {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCoherent?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +157,7 @@ export namespace validateBandCoherence {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs a tsuchifumi cross-check to validate whether the computed skill band is coherent with the system-dynamics ensemble band-width.
+     * Cross-checks a computed skill band against the tsuchifumi system-dynamics ensemble to detect width incoherence.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateBandCoherence.Params,
@@ -148,16 +172,18 @@ export namespace validateBandCoherence {
 }
 
 /**
- * Runs a tsuchifumi cross-check to validate whether the computed skill band is coherent with the system-dynamics ensemble band-width.
+ * Cross-checks a computed skill band against the tsuchifumi system-dynamics ensemble to detect width incoherence.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} [bandId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} checkId
  * @param {ActionParam.PrimitiveType<"timestamp">} [checkTimestamp]
  * @param {ActionParam.PrimitiveType<"double">} [coherenceRatio]
+ * @param {ActionParam.PrimitiveType<"boolean">} [coherentFlag]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"double">} ensembleP10
@@ -165,15 +191,16 @@ export namespace validateBandCoherence {
  * @param {ActionParam.PrimitiveType<"double">} ensembleP90
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCoherent]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface validateBandCoherence extends ActionDefinition<validateBandCoherence.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateBandCoherence';
-    description: 'Runs a tsuchifumi cross-check to validate whether the computed skill band is coherent with the system-dynamics ensemble band-width.';
-    displayName: '帯域整合性検証 (Validate Band Coherence)';
+    description: 'Cross-checks a computed skill band against the tsuchifumi system-dynamics ensemble to detect width incoherence.';
+    displayName: 'Validate Band Coherence';
     modifiedEntities: {
       BandCoherenceCheck: {
         created: true;
